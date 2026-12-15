@@ -1,0 +1,173 @@
+/* Paleta y chrome segun la guia de visualizacion.
+   Los estados (ok / vacio / error) usan la paleta de ESTADO, que es fija y
+   nunca se tematiza. `ilegible` no es un estado: es contexto -no cuenta
+   contra el modelo-, asi que va en gris neutro y no en un color de estado.
+   El color nunca lleva el significado solo: cada estado va con icono,
+   etiqueta y el numero en la tabla. */
+:root {
+  color-scheme: light;
+  --superficie: #ffffff;
+  --plano: #f9f9f9;
+  --tinta: #191919;
+  --tinta-2: #666666;
+  --linea: #e7e7e7;
+  --base: #c2c2c2;
+  --borde: rgba(11, 11, 11, 0.1);
+
+  --ok: #0aac23;        /* good */
+  --vacio: #fbb315;     /* warning */
+  --error: #dc3c3d;     /* critical */
+  --ilegible: #c2c2c2;  /* contexto, no es un estado */
+
+  --radio: 8px;
+  --fuente: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+}
+
+/* El modo oscuro esta elegido paso a paso, no es un volteo automatico. */
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-tema="claro"])) {
+    color-scheme: dark;
+    --superficie: #191919;
+    --plano: #0b0b0b;
+    --tinta: #efefef;
+    --tinta-2: #9c9c9c;
+    --linea: #303030;
+    --base: #474747;
+    --borde: rgba(255, 255, 255, 0.1);
+    --ilegible: #474747;
+  }
+}
+:root[data-tema="oscuro"] {
+  color-scheme: dark;
+  --superficie: #191919;
+  --plano: #0b0b0b;
+  --tinta: #efefef;
+  --tinta-2: #9c9c9c;
+  --linea: #303030;
+  --base: #474747;
+  --borde: rgba(255, 255, 255, 0.1);
+  --ilegible: #474747;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--plano);
+  color: var(--tinta);
+  font-family: var(--fuente);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.cabecera {
+  background: var(--superficie);
+  border-bottom: 1px solid var(--borde);
+  padding: 14px 24px;
+  display: flex;
+  align-items: baseline;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+.cabecera h1 { font-size: 16px; margin: 0; font-weight: 650; }
+.cabecera .sub { color: var(--tinta-2); font-size: 12px; }
+
+nav { display: flex; gap: 4px; margin-left: auto; }
+nav button {
+  background: none; border: 1px solid transparent; color: var(--tinta-2);
+  padding: 6px 12px; border-radius: var(--radio); cursor: pointer;
+  font: inherit; font-size: 13px;
+}
+nav button:hover { background: var(--plano); color: var(--tinta); }
+nav button[aria-current="page"] {
+  background: var(--plano); color: var(--tinta);
+  border-color: var(--borde); font-weight: 600;
+}
+
+main { padding: 24px; max-width: 1200px; margin: 0 auto; }
+
+.panel {
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  padding: 20px;
+  margin-bottom: 20px;
+}
+.panel > h2 { margin: 0 0 4px; font-size: 15px; font-weight: 650; }
+.panel > .nota { margin: 0 0 16px; color: var(--tinta-2); font-size: 13px; }
+
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th {
+  text-align: left; font-weight: 600; color: var(--tinta-2);
+  font-size: 12px; padding: 6px 10px; border-bottom: 1px solid var(--base);
+  white-space: nowrap;
+}
+td { padding: 7px 10px; border-bottom: 1px solid var(--linea); vertical-align: middle; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.campo { font-family: var(--mono); font-size: 12px; }
+.nivel {
+  color: var(--tinta-2); font-size: 11px; text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* Barra de proporcion: segmentos con 2px de hueco de superficie entre ellos
+   y extremos redondeados de 4px solo en los bordes exteriores. */
+.barra { display: flex; gap: 2px; height: 10px; width: 160px; }
+.barra > span { display: block; min-width: 2px; }
+.barra > span:first-child { border-radius: 4px 0 0 4px; }
+.barra > span:last-child { border-radius: 0 4px 4px 0; }
+.barra.vacia { background: var(--linea); border-radius: 4px; }
+
+.leyenda { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 14px; font-size: 12px; }
+.leyenda span { display: inline-flex; align-items: center; gap: 6px; color: var(--tinta-2); }
+.punto { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+
+.etiqueta {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 12px; font-weight: 600; white-space: nowrap;
+}
+.icono { font-size: 11px; width: 12px; text-align: center; }
+
+.aviso {
+  background: var(--plano); border: 1px solid var(--borde);
+  border-left: 3px solid var(--vacio);
+  border-radius: var(--radio); padding: 12px 14px;
+  font-size: 13px; color: var(--tinta-2); margin-bottom: 18px;
+}
+.aviso strong { color: var(--tinta); }
+
+.error-caja {
+  border-left-color: var(--error);
+  background: var(--plano); border: 1px solid var(--borde);
+  border-left: 3px solid var(--error);
+  border-radius: var(--radio); padding: 12px 14px; font-size: 13px;
+  margin-bottom: 18px; white-space: pre-wrap;
+}
+
+label { display: block; font-size: 12px; color: var(--tinta-2); margin-bottom: 4px; }
+input, select, textarea {
+  font: inherit; font-size: 13px; padding: 6px 9px;
+  border: 1px solid var(--base); border-radius: 6px;
+  background: var(--superficie); color: var(--tinta); width: 100%;
+}
+input:focus, select:focus, textarea:focus { outline: 2px solid var(--ok); outline-offset: 1px; }
+
+button.accion {
+  font: inherit; font-size: 13px; font-weight: 600; padding: 7px 14px;
+  border-radius: 6px; border: 1px solid var(--borde);
+  background: var(--tinta); color: var(--superficie); cursor: pointer;
+}
+button.accion:disabled { opacity: 0.45; cursor: not-allowed; }
+button.menor {
+  font: inherit; font-size: 12px; padding: 3px 8px; border-radius: 5px;
+  border: 1px solid var(--base); background: var(--superficie);
+  color: var(--tinta); cursor: pointer;
+}
+button.menor[aria-pressed="true"] { background: var(--tinta); color: var(--superficie); }
+
+.rejilla { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+.fila { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; }
+.obligatorio::after { content: " *"; color: var(--error); }
+.supuesto { color: var(--vacio); font-size: 11px; }
+.vacio-texto { color: var(--tinta-2); font-style: italic; }

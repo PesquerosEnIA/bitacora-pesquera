@@ -1,0 +1,22 @@
+[project]
+name = "bitacora-backend"
+version = "0.1.0"
+description = "Bitacora pesquera - backend de la prueba de 2 semanas"
+requires-python = ">=3.11"
+# Las dependencias se instalan desde requirements.txt / requirements-dev.txt:
+# un solo sitio, y no hace falta empaquetar el backend para trabajar con el.
+dependencies = []
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+# fastapi.Depends() en el valor por defecto es la forma correcta de declarar
+# una dependencia: no es el fallo de mutables que B008 persigue.
+extend-ignore = ["B008"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

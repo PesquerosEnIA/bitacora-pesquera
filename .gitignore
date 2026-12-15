@@ -1,0 +1,67 @@
+# ---------------------------------------------------------------------------
+# Datos de la flota. ESTE REPOSITORIO ES PUBLICO.
+# Las fotos de partes llevan nombre de buque, patron, zonas y volumenes de
+# pesca: informacion comercial sensible y datos personales (AGENTS.md §9).
+# Nada de esto entra en git. Si dudas, no lo subas.
+# ---------------------------------------------------------------------------
+fotos/*
+!fotos/README.md
+!fotos/referencia/
+fotos/referencia/*
+!fotos/referencia/.gitkeep
+
+# Evaluaciones rellenadas: contienen valores reales transcritos de los partes.
+evaluacion/evaluacion-*.csv
+evaluacion/*-real*.csv
+
+# Cualquier imagen suelta en la raiz del repo o en docs.
+*.jpg
+*.jpeg
+*.JPG
+*.JPEG
+*.heic
+*.HEIC
+docs/**/*.png
+!docs/img/*.png
+
+# Bases de datos locales: pueden tener transcripciones reales.
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+
+# Secretos y configuracion de maquina
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials.json
+
+# Python
+backend/.venv/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Node
+node_modules/
+frontend/dist/
+frontend/.vite/
+npm-debug.log*
+
+# Configuracion local del editor y de los agentes: es de la maquina,
+# no del proyecto. Las reglas del proyecto viven en AGENTS.md.
+.claude/
+
+# Artefactos de compilacion
+frontend/tsconfig.tsbuildinfo
+*.tsbuildinfo
+
+# Editores y sistema
+.DS_Store
+Thumbs.db
+.idea/
+*.swp

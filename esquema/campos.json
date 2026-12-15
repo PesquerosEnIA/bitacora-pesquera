@@ -1,0 +1,110 @@
+{
+  "version": "0.3",
+  "actualizado": "2026-12-15",
+  "jurisdiccion": "Provincia del Chubut, Argentina (+ regimen nacional si hay permiso nacional)",
+  "fuente": "AGENTS.md §5 y docs/03-CHUBUT-CAMPOS-MINIMOS.md",
+  "estructura": "Dos documentos distintos: MAREA->CUADRICULA->CAPTURA (parte, DDJJ) y MAREA->LANCE->CAPTURA (bitacora de a bordo)",
+  "nota": "obligatorio=true => exigido por norma. leido=false => NO sale de la foto (derivado o de control). supuesto=true => no confirmado.",
+  "advertencia": "El formulario vigente es el Parte de Pesca Electronico (Res. 48/2019, SIFIPA), que no se ha podido leer. Los nombres salen del instructivo de la Res. 167/2009, sustituido en 2019.",
+
+  "marea": {
+    "embarcacion_nombre":      {"tipo": "texto",  "obligatorio": true,  "leido": true,  "supuesto": false},
+    "embarcacion_matricula":   {"tipo": "texto",  "obligatorio": true,  "leido": true,  "supuesto": false},
+    "armador":                 {"tipo": "texto",  "obligatorio": true,  "leido": true,  "supuesto": false},
+    "embarcacion_pareja_nombre":    {"tipo": "texto", "obligatorio": false, "leido": true, "supuesto": false},
+    "embarcacion_pareja_matricula": {"tipo": "texto", "obligatorio": false, "leido": true, "supuesto": false},
+    "viaje_anual_nro":         {"tipo": "entero", "obligatorio": true,  "leido": true,  "supuesto": false, "nota": "correlativo por ano calendario"},
+    "tripulantes":             {"tipo": "entero", "obligatorio": false, "leido": true,  "supuesto": false},
+    "puerto_zarpada":          {"tipo": "texto",  "obligatorio": true,  "leido": true,  "supuesto": false},
+    "fecha_zarpada":           {"tipo": "fecha",  "obligatorio": true,  "leido": true,  "supuesto": false},
+    "hora_zarpada":            {"tipo": "hora",   "obligatorio": true,  "leido": true,  "supuesto": false},
+    "puerto_desembarque":      {"tipo": "texto",  "obligatorio": true,  "leido": true,  "supuesto": false},
+    "fecha_desembarque":       {"tipo": "fecha",  "obligatorio": true,  "leido": true,  "supuesto": false, "nota": "origen del indicador de rapidez"},
+    "hora_desembarque":        {"tipo": "hora",   "obligatorio": true,  "leido": true,  "supuesto": false},
+    "combustible_litros":      {"tipo": "numero", "obligatorio": false, "leido": true,  "supuesto": false},
+    "millas_recorridas":       {"tipo": "numero", "obligatorio": false, "leido": true,  "supuesto": false},
+    "arte_pesca":              {"tipo": "texto",  "obligatorio": true,  "leido": true,  "supuesto": true,  "lista_cerrada": "pendiente"},
+    "disp_selectividad_nombre":    {"tipo": "texto", "obligatorio": false, "leido": true, "supuesto": false},
+    "disp_selectividad_tamano":    {"tipo": "texto", "obligatorio": false, "leido": true, "supuesto": false},
+    "disp_selectividad_tipo_malla":{"tipo": "texto", "obligatorio": false, "leido": true, "supuesto": false},
+    "disp_selectividad_luz_malla": {"tipo": "texto", "obligatorio": false, "leido": true, "supuesto": false},
+    "observaciones":           {"tipo": "texto",  "obligatorio": false, "leido": true,  "supuesto": false, "nota": "en el parte, el descarte se declara aqui"},
+    "firma_patron":            {"tipo": "texto",  "obligatorio": true,  "leido": true,  "supuesto": false}
+  },
+
+  "cuadricula": {
+    "rect_latitud":        {"tipo": "texto",  "obligatorio": true,  "leido": true,  "supuesto": false, "literal": true, "nota": "limite NORTE del rectangulo estadistico"},
+    "rect_longitud":       {"tipo": "texto",  "obligatorio": true,  "leido": true,  "supuesto": false, "literal": true, "nota": "limite ESTE del rectangulo estadistico"},
+    "cuadricula":          {"tipo": "texto",  "obligatorio": true,  "leido": true,  "supuesto": true,  "nota": "un cuarto del rectangulo; numeracion sin verificar"},
+    "cantidad_lances":     {"tipo": "entero", "obligatorio": true,  "leido": true,  "supuesto": false},
+    "tiempo_pesca":        {"tipo": "numero", "obligatorio": false, "leido": true,  "supuesto": false, "nota": "horas efectivas en la cuadricula"},
+    "cuadricula_calculada":{"tipo": "texto",  "obligatorio": false, "leido": false, "supuesto": false, "derivado_de": "posicion de los lances", "nota": "si difiere de cuadricula => regla 11"}
+  },
+
+  "captura": {
+    "especie":           {"tipo": "texto",  "obligatorio": true,  "leido": true,  "supuesto": false, "literal": true},
+    "especie_norm":      {"tipo": "texto",  "obligatorio": false, "leido": false, "supuesto": false, "derivado_de": "especie", "nota": "si no mapea => regla 5"},
+    "kilos":             {"tipo": "numero", "obligatorio": true,  "leido": true,  "supuesto": false, "critico": true},
+    "captura_total_kg":  {"tipo": "numero", "obligatorio": false, "leido": true,  "supuesto": false, "nota": "declarado en la hoja; no se calcula (regla 6)"},
+    "cajones":           {"tipo": "numero", "obligatorio": false, "leido": true,  "supuesto": true},
+    "descarte":          {"tipo": "numero", "obligatorio": false, "leido": true,  "supuesto": true,  "nota": "pendiente: kg, si/no o renglon aparte (pregunta 14)"}
+  },
+
+  "lance": {
+    "_nota": "solo bitacora de a bordo; el parte nacional NO exige datos por lance",
+    "n_lance":        {"tipo": "entero", "obligatorio": false, "leido": true,  "supuesto": false},
+    "fecha_lance":    {"tipo": "fecha",  "obligatorio": false, "leido": true,  "supuesto": false},
+    "hora_inicio":    {"tipo": "hora",   "obligatorio": false, "leido": true,  "supuesto": false},
+    "hora_fin":       {"tipo": "hora",   "obligatorio": false, "leido": true,  "supuesto": false},
+    "lat_inicio":     {"tipo": "texto",  "obligatorio": false, "leido": true,  "supuesto": false, "literal": true},
+    "lon_inicio":     {"tipo": "texto",  "obligatorio": false, "leido": true,  "supuesto": false, "literal": true},
+    "lat_fin":        {"tipo": "texto",  "obligatorio": false, "leido": true,  "supuesto": false, "literal": true},
+    "lon_fin":        {"tipo": "texto",  "obligatorio": false, "leido": true,  "supuesto": false, "literal": true},
+    "lat_inicio_dec": {"tipo": "numero", "obligatorio": false, "leido": false, "supuesto": false, "derivado_de": "lat_inicio"},
+    "lon_inicio_dec": {"tipo": "numero", "obligatorio": false, "leido": false, "supuesto": false, "derivado_de": "lon_inicio"},
+    "lat_fin_dec":    {"tipo": "numero", "obligatorio": false, "leido": false, "supuesto": false, "derivado_de": "lat_fin"},
+    "lon_fin_dec":    {"tipo": "numero", "obligatorio": false, "leido": false, "supuesto": false, "derivado_de": "lon_fin"},
+    "profundidad_m":  {"tipo": "numero", "obligatorio": false, "leido": true,  "supuesto": false}
+  },
+
+  "veda": {
+    "_nota": "Ley IX N 157 art. 22 (Chubut): declarar bodega al ingresar y egresar de zonas de veda, comunicando a Prefectura Naval Argentina",
+    "bodega_ingreso_veda_kg":   {"tipo": "numero", "obligatorio": false, "leido": true, "supuesto": true},
+    "fecha_hora_ingreso_veda":  {"tipo": "fecha",  "obligatorio": false, "leido": true, "supuesto": true},
+    "bodega_egreso_veda_kg":    {"tipo": "numero", "obligatorio": false, "leido": true, "supuesto": true},
+    "fecha_hora_egreso_veda":   {"tipo": "fecha",  "obligatorio": false, "leido": true, "supuesto": true}
+  },
+
+  "control": {
+    "_nota": "no sale de la foto",
+    "foto_id":           {"tipo": "texto", "obligatorio": true,  "leido": false, "supuesto": false},
+    "estado":            {"tipo": "enum",  "obligatorio": true,  "leido": false, "supuesto": false, "valores": ["leido", "dudoso", "corregido", "aprobado"]},
+    "aprobado_por":      {"tipo": "texto", "obligatorio": false, "leido": false, "supuesto": false},
+    "reglas_disparadas": {"tipo": "lista", "obligatorio": false, "leido": false, "supuesto": false},
+    "version_lectura":   {"tipo": "texto", "obligatorio": true,  "leido": false, "supuesto": false}
+  },
+
+  "reglas_dudoso": [
+    {"id": 1,  "regla": "Campo obligatorio vacio",                                      "parametro": null,                                      "activa_en_prueba": true},
+    {"id": 2,  "regla": "Kilos fuera del rango por especie y buque",                    "parametro": "rangos por especie/buque",                "activa_en_prueba": false},
+    {"id": 3,  "regla": "Posicion fuera de la jurisdiccion",                            "parametro": "42S-46S grueso (Ley IX 157 art.5); 12 mn y bocas de golfos, fino", "activa_en_prueba": true, "parcial": true},
+    {"id": 4,  "regla": "Salto de posicion imposible entre lances seguidos",            "parametro": "velocidad maxima del buque",              "activa_en_prueba": false},
+    {"id": 5,  "regla": "Especie que no mapea a la lista cerrada",                      "parametro": "lista de especies",                       "activa_en_prueba": false},
+    {"id": 6,  "regla": "Suma de kilos por especie distinta del total declarado",       "parametro": "tolerancia pendiente",                    "activa_en_prueba": true},
+    {"id": 7,  "regla": "Cajones x kg por cajon muy distinto de los kilos",             "parametro": "kg por cajon por especie",                "activa_en_prueba": false},
+    {"id": 8,  "regla": "Fecha u hora fuera de la marea, o fin antes que inicio",       "parametro": null,                                      "activa_en_prueba": true},
+    {"id": 9,  "regla": "Numero de lance repetido o salteado",                          "parametro": null,                                      "activa_en_prueba": true},
+    {"id": 10, "regla": "Parte vs acta de descarga fuera de tolerancia",                "parametro": "10% peces / 6% crustaceos (Ley IX 157 art. 20 inc. r; errata en el texto oficial)", "activa_en_prueba": true, "requiere": "acta de descarga"},
+    {"id": 11, "regla": "Cuadricula declarada distinta de la calculada desde la posicion", "parametro": "grilla de rectangulos estadisticos",   "activa_en_prueba": false},
+    {"id": 12, "regla": "Suma de kilos de los lances de una cuadricula distinta de los kilos declarados en ella", "parametro": "tolerancia", "activa_en_prueba": true, "requiere": "bitacora y parte de la misma marea"}
+  ],
+
+  "contrato_lectura": [
+    "Literal antes que interpretado: la normalizacion es un paso posterior y auditable.",
+    "Vacio antes que plausible: campo ilegible => null, nunca una suposicion.",
+    "Nada fuera del papel: no sumar totales, no deducir campos ausentes, no calcular la cuadricula.",
+    "La confianza del modelo se guarda pero no decide: lo dudoso lo deciden las reglas.",
+    "Se guardan siempre valor leido y valor final de cada campo.",
+    "El parte es una declaracion jurada firmada por el patron: un valor inventado es una declaracion falsa."
+  ]
+}

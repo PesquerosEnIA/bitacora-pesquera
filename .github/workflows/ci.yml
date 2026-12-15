@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Instalar dependencias
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r backend/requirements-dev.txt
+      - name: Comprobar que el esquema es JSON valido
+        run: python -c "import json;json.load(open('esquema/campos.json',encoding='utf-8'))"
+      - name: Pruebas
+        working-directory: backend
+        run: pytest -q
+      - name: Estilo
+        working-directory: backend
+        run: ruff check app tests
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm install
+      - run: npm run typecheck
+      - run: npm run build
+
+  datos-sensibles:
+    # Este repositorio es publico. Las fotos de partes llevan nombre de buque,
+    # patron, zonas y volumenes de pesca. Que no entren por descuido.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ninguna foto ni base de datos versionada
+        run: |
+          encontrados=$(git ls-files \
+            'fotos/**' ':!fotos/README.md' ':!fotos/referencia/.gitkeep' \
+            '*.jpg' '*.jpeg' '*.heic' '*.db' '*.sqlite*' '.env')
+          if [ -n "$encontrados" ]; then
+            echo "::error::Hay ficheros que no deben versionarse:"
+            echo "$encontrados"
+            exit 1
+          fi
+          echo "Sin ficheros sensibles versionados."

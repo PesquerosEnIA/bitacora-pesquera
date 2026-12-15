@@ -1,0 +1,46 @@
+# Desarrollo local. El despliegue todavia no esta decidido: eso depende de
+# donde pueda vivir el dato (AGENTS.md §9). Por eso aqui no hay nada atado a
+# ningun proveedor.
+services:
+  base:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-bitacora}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-cambiar-en-local}
+      POSTGRES_DB: ${POSTGRES_DB:-bitacora}
+    volumes:
+      - datos_postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-bitacora}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    ports:
+      - "5432:5432"
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      BITACORA_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-bitacora}:${POSTGRES_PASSWORD:-cambiar-en-local}@base:5432/${POSTGRES_DB:-bitacora}
+      BITACORA_RUTA_ESQUEMA: /esquema/campos.json
+      BITACORA_PROVEEDOR_LECTURA: ${BITACORA_PROVEEDOR_LECTURA:-stub}
+      BITACORA_CORS_ORIGENES: http://localhost:8080
+    depends_on:
+      base:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    depends_on:
+      - backend
+    ports:
+      - "8080:80"
+
+volumes:
+  datos_postgres:
