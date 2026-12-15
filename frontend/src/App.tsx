@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { ES_DEMO } from "./api";
 import { Comparacion } from "./paginas/Comparacion";
 import { Fotos } from "./paginas/Fotos";
 import { Transcripcion } from "./paginas/Transcripcion";
@@ -39,6 +40,14 @@ export function App() {
         </nav>
       </header>
       <main>
+        {ES_DEMO && (
+          <div className="aviso demo">
+            <strong>Demostración con datos ficticios.</strong> No hay servidor ni base de
+            datos: todo ocurre en este navegador y nada sale de tu equipo. Ningún buque,
+            persona ni posición de pesca de esta pantalla es real. Los cambios que hagas
+            se pierden al recargar.
+          </div>
+        )}
         {pagina === "fotos" && (
           <Fotos alElegir={(id) => { setFotoElegida(id); setPagina("transcripcion"); }} />
         )}

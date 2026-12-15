@@ -7,6 +7,11 @@ revisando solo lo dudoso.
 **Jurisdicción:** Provincia del Chubut, Argentina.
 **Estado:** prueba de 2 semanas. La aplicación existe y funciona; el producto, todavía no.
 
+### ▶ [Ver la demostración](https://pesquerosenia.github.io/bitacora-pesquera/)
+
+Datos **ficticios**, sin servidor y sin base de datos: corre entera en tu navegador y no
+sale nada de tu equipo. Ningún buque, persona ni posición de pesca de esa pantalla es real.
+
 ---
 
 ## Lo primero que hay que saber
@@ -80,6 +85,19 @@ Sin configurar nada, el backend usa SQLite y no hace falta levantar una base.
 cd backend && pytest -q && ruff check app tests
 cd frontend && npm run typecheck && npm run build
 ```
+
+### La demostración en local
+
+```bash
+cd frontend
+VITE_DEMO=1 npm run build && VITE_DEMO=1 npm run preview
+# http://localhost:4173/bitacora-pesquera/
+```
+
+`VITE_DEMO=1` cambia el cliente de la API por uno que vive en el navegador
+(`src/demo/cliente.ts`) y sirve una instantánea de datos ficticios. Esa instantánea la
+generó el **backend real**: las clasificaciones ok/error/vacío/ilegible salen de
+`app/evaluacion.py`, no están escritas a mano.
 
 ---
 

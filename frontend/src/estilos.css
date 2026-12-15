@@ -137,6 +137,8 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 }
 .aviso strong { color: var(--tinta); }
 
+.aviso.demo { border-left-color: var(--ok); }
+
 .error-caja {
   border-left-color: var(--error);
   background: var(--plano); border: 1px solid var(--borde);

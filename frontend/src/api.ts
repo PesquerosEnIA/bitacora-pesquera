@@ -1,52 +1,14 @@
-/** Cliente de la API. Un solo sitio donde se habla con el backend. */
+/** Cliente de la API.
+ *
+ *  En la compilación de demostración (VITE_DEMO=1) se sustituye por un cliente
+ *  que vive entero en el navegador, con datos ficticios: no hay servidor, no
+ *  hay base de datos y no sale nada de la máquina de quien la abre.
+ */
+import { clienteDemo, ES_DEMO } from "./demo/cliente";
+import type { ClienteApi, Comparacion, CorreccionEntrada, Esquema, Foto,
+              Resumen, Transcripcion, ValorEntrada } from "./tipos";
 
-export type Campo = {
-  nombre: string; nivel: string; tipo: string;
-  obligatorio: boolean; leido: boolean; supuesto: boolean;
-  literal: boolean; critico: boolean; nota: string | null;
-};
-
-export type Regla = {
-  id: number; texto: string; parametro: string | null;
-  activa: boolean; parcial: boolean; requiere: string | null;
-  motivo_inactiva: string | null;
-};
-
-export type Esquema = {
-  version: string; niveles: string[]; campos: Campo[];
-  reglas: Regla[]; contrato_lectura: string[];
-};
-
-export type Foto = {
-  id: string; tipo_doc: string; perfil: string;
-  nombre_archivo: string | null; notas: string | null;
-  creada: string; tiene_referencia: boolean; tiene_lectura: boolean;
-};
-
-export type ValorEntrada = {
-  nivel: string; campo: string; ruta?: string;
-  valor: string | null; confianza?: string; ilegible?: boolean;
-};
-
-export type Comparacion = {
-  foto_id: string; ruta: string; nivel: string; campo: string;
-  valor_referencia: string | null; valor_leido: string | null;
-  confianza_modelo: string | null; resultado: Resultado;
-  corregido_a_mano: boolean;
-};
-
-export type Resultado = "ok" | "error" | "vacio" | "ilegible";
-
-export type Cuenta = {
-  campo: string; nivel: string;
-  ok: number; error: number; vacio: number; ilegible: number;
-  evaluables: number; porcentaje_ok: number | null; veredicto: string;
-};
-
-export type Resumen = {
-  fotos: number; campos: number; total_errores: number;
-  muestra_pequena: boolean; aviso: string | null; por_campo: Cuenta[];
-};
+export * from "./tipos";
 
 async function pedir<T>(ruta: string, opciones?: RequestInit): Promise<T> {
   const r = await fetch(`/api${ruta}`, {
@@ -65,26 +27,25 @@ async function pedir<T>(ruta: string, opciones?: RequestInit): Promise<T> {
   return r.status === 204 ? (undefined as T) : r.json();
 }
 
-export const api = {
+const clienteReal: ClienteApi = {
   esquema: () => pedir<Esquema>("/esquema"),
   fotos: () => pedir<Foto[]>("/fotos"),
   crearFoto: (f: Partial<Foto>) =>
     pedir<Foto>("/fotos", { method: "POST", body: JSON.stringify(f) }),
-  guardarTranscripcion: (fotoId: string, origen: string,
-                         version: string, valores: ValorEntrada[]) =>
+  guardarTranscripcion: (fotoId, origen, version, valores: ValorEntrada[]) =>
     pedir<unknown>(`/fotos/${fotoId}/transcripcion`, {
       method: "PUT",
       body: JSON.stringify({ origen, version_lectura: version, valores }),
     }),
-  transcripciones: (fotoId: string) =>
-    pedir<{ origen: string; version_lectura: string; valores: ValorEntrada[] }[]>(
-      `/fotos/${fotoId}/transcripciones`),
-  lanzarLectura: (fotoId: string) =>
+  transcripciones: (fotoId) => pedir<Transcripcion[]>(`/fotos/${fotoId}/transcripciones`),
+  lanzarLectura: (fotoId) =>
     pedir<unknown>(`/fotos/${fotoId}/lectura`, { method: "POST" }),
   comparacion: (fotoId?: string) =>
     pedir<Comparacion[]>(`/evaluacion/comparacion${fotoId ? `?foto_id=${fotoId}` : ""}`),
-  corregir: (c: { foto_id: string; ruta: string; campo: string;
-                  resultado: Resultado; motivo?: string; revisado_por?: string }) =>
+  corregir: (c: CorreccionEntrada) =>
     pedir<void>("/evaluacion/correccion", { method: "POST", body: JSON.stringify(c) }),
   resumen: () => pedir<Resumen>("/evaluacion/resumen"),
 };
+
+export const api: ClienteApi = ES_DEMO ? clienteDemo : clienteReal;
+export { ES_DEMO };

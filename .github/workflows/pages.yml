@@ -1,0 +1,68 @@
+name: Demo en GitHub Pages
+
+# Publica SOLO la demostración: el frontend compilado con datos ficticios y
+# sin backend. No hay servidor ni base de datos, así que no hay ningún dato
+# real en juego (AGENTS.md §9).
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "frontend/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Un despliegue a la vez; no cancelamos el que esté en curso.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  construir:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - run: npm install
+
+      - name: Comprobar que la demostración no apunta a ningún servidor
+        run: |
+          if grep -rn "localhost:8000\|127.0.0.1" src/demo/; then
+            echo "::error::El cliente de demostración no debe hablar con ningún backend."
+            exit 1
+          fi
+          echo "El cliente de demostración vive solo en el navegador."
+
+      - name: Compilar la demostración
+        env:
+          VITE_DEMO: "1"
+        run: npm run build
+
+      - name: Evitar que Pages procese la salida con Jekyll
+        run: touch dist/.nojekyll
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: frontend/dist
+
+  desplegar:
+    needs: construir
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.despliegue.outputs.page_url }}
+    steps:
+      - id: despliegue
+        uses: actions/deploy-pages@v4
